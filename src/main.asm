@@ -1,5 +1,7 @@
 global _start
+
 extern print
+extern parse_command
 
 section .data
     ; sockaddr_in structure (16 bytes)
@@ -29,10 +31,20 @@ section .data
     client_disconnected db "Client disconnected", 10
     client_disconnected_len equ $ - client_disconnected
 
+
+    unknown_command db "Unknown command", 10
+    unknown_command_len equ $ - unknown_command
+
+    set_command db "SET command received", 10
+    set_command_len equ $ - set_command
+
+    get_command db "GET command received", 10
+    get_command_len equ $ - get_command
+
 section .bss
     socket_fd resq 1
     client_fd resq 1
-    buffer resb 4096
+    buffer resb 4097
 
     error_addr resq 1
     error_len resq 1
@@ -109,6 +121,7 @@ accept_loop:
     
 
 read_loop:
+    ; We want to ensure we have one extra byte we never write to for null termination
     ; read(client_fd, buffer, 4096)
     mov rax, 0                ; sys_read
     mov rdi, [client_fd]
@@ -119,14 +132,43 @@ read_loop:
     test rax, rax
     jle close_client
 
-    ; write(stdout, buffer, bytes_received)
-    mov rdx, rax              ; Number of bytes received
-    mov rax, 1                ; sys_write
-    mov rdi, 1                ; stdout
-    lea rsi, [rel buffer]
-    syscall
+    ; Parse command
+    lea rdi, [rel buffer]
+    call parse_command
+    cmp rax, 0
+    je .unknown_command
+    cmp rax, 1
+    je .set_command
+    cmp rax, 2
+    je .get_command
 
-    jmp read_loop
+
+    .unknown_command:
+        lea rsi, [rel unknown_command]
+        mov rdx, unknown_command_len
+        call print
+        jmp read_loop
+        
+    .set_command:
+        lea rsi, [rel set_command]
+        mov rdx, set_command_len
+        call print
+        jmp read_loop
+    
+    .get_command:
+        lea rsi, [rel get_command]
+        mov rdx, get_command_len
+        call print
+        jmp read_loop
+
+    ; ; write(stdout, buffer, bytes_received)
+    ; mov rdx, rax              ; Number of bytes received
+    ; mov rax, 1                ; sys_write
+    ; mov rdi, 1                ; stdout
+    ; lea rsi, [rel buffer]
+    ; syscall
+
+    ; jmp read_loop
 
 
 close_client:
