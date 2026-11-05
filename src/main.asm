@@ -1,7 +1,9 @@
 global _start
 
-extern print
-extern parse_command
+extern print_len
+extern parse_command_type
+extern parse_set
+extern str_len
 
 section .data
     ; sockaddr_in structure (16 bytes)
@@ -40,6 +42,11 @@ section .data
 
     get_command db "GET command received", 10
     get_command_len equ $ - get_command
+
+
+    key_info db "Key: ", 0
+    value_info db "Value: ", 0
+    newline db 10, 0
 
 section .bss
     socket_fd resq 1
@@ -116,7 +123,7 @@ accept_loop:
 
     lea rsi, [rel client_connected]
     mov rdx, client_connected_len
-    call print
+    call print_len
 
     
 
@@ -134,7 +141,7 @@ read_loop:
 
     ; Parse command
     lea rdi, [rel buffer]
-    call parse_command
+    call parse_command_type
     cmp rax, 0
     je .unknown_command
     cmp rax, 1
@@ -146,19 +153,41 @@ read_loop:
     .unknown_command:
         lea rsi, [rel unknown_command]
         mov rdx, unknown_command_len
-        call print
+        call print_len
         jmp read_loop
         
+
+    
     .set_command:
         lea rsi, [rel set_command]
         mov rdx, set_command_len
-        call print
+        call print_len
+
+        lea rdi, [rel buffer]
+        call parse_set
+        
+        push rax; save address of parsed command
+        mov rdi, rax;
+        call str_len
+        pop rdi; restore address of parsed command
+        push rax; save length of parsed command
+
+        mov rdx, rax; length of parsed command
+        push rdi; save address of parsed command
+        call print_len
+
+        pop rdi; restore address of parsed command
+        pop rax; restore length of parsed command
+        add rdi, rax; move pointer to the end of the parsed command
+        call print_len
+
+
         jmp read_loop
     
     .get_command:
         lea rsi, [rel get_command]
         mov rdx, get_command_len
-        call print
+        call print_len
         jmp read_loop
 
     ; ; write(stdout, buffer, bytes_received)
