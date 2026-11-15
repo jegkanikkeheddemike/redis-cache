@@ -2,9 +2,10 @@ global _start
 
 extern print_len
 extern print_null
-extern parse_command_type
-extern parse_set
 extern str_len
+extern reset_heap
+extern parse_resp
+extern handle_command
 
 section .data
     ; sockaddr_in structure (16 bytes)
@@ -31,23 +32,6 @@ section .data
 
     client_disconnected db "Client disconnected", 10
     client_disconnected_len equ $ - client_disconnected
-
-
-    unknown_command db "Unknown command", 10
-    unknown_command_len equ $ - unknown_command
-
-    unknown_command_resp_1 db "-Unknown command '"
-    unknown_command_resp_1_len equ $ - unknown_command_resp_1
-    unknown_command_resp_2 db "'", 10,13
-    unknown_command_resp_2_len equ $ - unknown_command_resp_2
-    
-
-    set_command db "SET command received", 10
-    set_command_len equ $ - set_command
-
-    get_command db "GET command received", 10
-    get_command_len equ $ - get_command
-
 
     key_info db "Key: ", 0
     value_info db "Value: ", 0
@@ -145,101 +129,17 @@ read_loop:
     test rax, rax
     jle close_client
 
-    ; Parse command
-    lea rdi, [rel buffer]
-    call parse_command_type
-    cmp rax, 0
-    je .unknown_command
-    cmp rax, 1
-    je .set_command
-    cmp rax, 2
-    je .get_command
+    mov rdx, rax
+    call parse_resp
+    ; rax is RespValue pointer
 
-
-    .unknown_command:
-        lea rsi, [rel unknown_command]
-        mov rdx, unknown_command_len
-        call print_len
-
-        lea rsi, [rel buffer]
-        call print_null
+    mov rsi, rax
+    call handle_command
 
 
 
-        ; Respond with unknown command message
-
-        
-        lea rsi, [rel unknown_command_resp_1] ; Unknown command part 1
-        mov rdx, unknown_command_resp_1_len
-
-        mov rax, 1              ; sys_write
-        mov rdi, [client_fd]
-        syscall
-
-        ; Send the actual command that was received
-
-
-
-        lea rsi, [rel unknown_command_resp_2] ; Unknown command part 2
-        mov rdx, unknown_command_resp_2_len
-
-        mov rax, 1              ; sys_write
-        mov rdi, [client_fd]
-        syscall
-
-
-        jmp read_loop
-        
-
-    
-    .set_command:
-        lea rsi, [rel set_command]
-        mov rdx, set_command_len
-        call print_len
-
-        lea rdi, [rel buffer]
-        call parse_set
-        
-        push rax; save address of parsed command
-        mov rdi, rax;
-        call str_len
-        push rax; save length of parsed command
-
-        lea rsi, [rel key_info]
-        call print_null
-        mov rsi, [rsp + 8]; retrieve address of parsed command
-        call print_null
-        lea rsi, [rel newline]
-        call print_null
-
-        lea rsi, [rel value_info]
-        call print_null
-        pop r8; restore length of parsed command
-        pop r9; restore address of parsed command
-        lea rsi, [r9 + r8 + 1]; move to the value part of the command
-        call print_null
-        lea rsi, [rel newline]
-        call print_null
-        
-        
-
-        jmp read_loop
-    
-    .get_command:
-        lea rsi, [rel get_command]
-        mov rdx, get_command_len
-        call print_len
-        jmp read_loop
-
-    ; ; write(stdout, buffer, bytes_received)
-    ; mov rdx, rax              ; Number of bytes received
-    ; mov rax, 1                ; sys_write
-    ; mov rdi, 1                ; stdout
-    ; lea rsi, [rel buffer]
-    ; syscall
-
-    ; jmp read_loop
-
+    call reset_heap
+    jmp read_loop
 
 close_client:
 
