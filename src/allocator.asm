@@ -8,8 +8,11 @@ section .bss
 section .text
 
 malloc:
-    ; rdi = size of allocation
+    ; rdi = size
     ; rax = allocated pointer
+
+    add rdi, 7
+    and rdi, -8
 
     mov rax, [rel allocation_pointer]
     lea rax, [rel allocation_buffer + rax]
@@ -17,7 +20,6 @@ malloc:
     add [rel allocation_pointer], rdi
 
     ret
-
 reset_heap:
     mov qword [rel allocation_pointer], 0
     ret

@@ -1,15 +1,5 @@
 global parse_resp
 
-global RESP_INTEGER
-global RESP_BULK_STRING
-global RESP_ARRAY
-global RESP_SIMPLE_STRING
-global RESP_ERROR
-
-global RespValue
-global RespArray
-global RespBulkString
-
 extern malloc
 
 %include "src/resp_headers.asm"

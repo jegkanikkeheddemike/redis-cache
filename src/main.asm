@@ -38,6 +38,8 @@ section .data
 
     newline db 10, 0
 
+    responding: db "Responding: ",0
+
 section .bss
     socket_fd resq 1
     client_fd resq 1
@@ -118,6 +120,8 @@ accept_loop:
     
 
 read_loop:
+    call reset_heap
+
     ; We want to ensure we have one extra byte we never write to for null termination
     ; read(client_fd, buffer, 4096)
     mov rax, 0                ; sys_read
@@ -135,10 +139,26 @@ read_loop:
 
     mov rsi, rax
     call handle_command
+    push rax
+    lea rsi, [rel responding]
+    call print_null
+    pop rsi
+    call print_null
+    mov rax,rsi
 
 
 
-    call reset_heap
+
+    mov rdi, rax
+    call str_len
+    mov rdx, rax
+    mov rsi, rdi
+    mov rdi, [client_fd]
+    mov rax, 1
+    syscall
+
+
+
     jmp read_loop
 
 close_client:
