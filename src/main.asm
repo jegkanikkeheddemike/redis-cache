@@ -1,6 +1,7 @@
 global _start
 
 extern print_len
+extern print_null
 extern parse_command_type
 extern parse_set
 extern str_len
@@ -12,8 +13,6 @@ section .data
         dw 0x901F             ; Port 8080 (network byte order)
         dd 0                  ; INADDR_ANY (0.0.0.0)
         dq 0                  ; Padding
-
-    newline db 10
 
     socket_error db "Error creating socket", 10
     socket_error_len equ $ - socket_error
@@ -37,6 +36,12 @@ section .data
     unknown_command db "Unknown command", 10
     unknown_command_len equ $ - unknown_command
 
+    unknown_command_resp_1 db "-Unknown command '"
+    unknown_command_resp_1_len equ $ - unknown_command_resp_1
+    unknown_command_resp_2 db "'", 10,13
+    unknown_command_resp_2_len equ $ - unknown_command_resp_2
+    
+
     set_command db "SET command received", 10
     set_command_len equ $ - set_command
 
@@ -46,6 +51,7 @@ section .data
 
     key_info db "Key: ", 0
     value_info db "Value: ", 0
+
     newline db 10, 0
 
 section .bss
@@ -154,6 +160,34 @@ read_loop:
         lea rsi, [rel unknown_command]
         mov rdx, unknown_command_len
         call print_len
+
+        lea rsi, [rel buffer]
+        call print_null
+
+
+
+        ; Respond with unknown command message
+
+        
+        lea rsi, [rel unknown_command_resp_1] ; Unknown command part 1
+        mov rdx, unknown_command_resp_1_len
+
+        mov rax, 1              ; sys_write
+        mov rdi, [client_fd]
+        syscall
+
+        ; Send the actual command that was received
+
+
+
+        lea rsi, [rel unknown_command_resp_2] ; Unknown command part 2
+        mov rdx, unknown_command_resp_2_len
+
+        mov rax, 1              ; sys_write
+        mov rdi, [client_fd]
+        syscall
+
+
         jmp read_loop
         
 
@@ -169,18 +203,25 @@ read_loop:
         push rax; save address of parsed command
         mov rdi, rax;
         call str_len
-        pop rdi; restore address of parsed command
         push rax; save length of parsed command
 
-        mov rdx, rax; length of parsed command
-        push rdi; save address of parsed command
-        call print_len
+        lea rsi, [rel key_info]
+        call print_null
+        mov rsi, [rsp + 8]; retrieve address of parsed command
+        call print_null
+        lea rsi, [rel newline]
+        call print_null
 
-        pop rdi; restore address of parsed command
-        pop rax; restore length of parsed command
-        add rdi, rax; move pointer to the end of the parsed command
-        call print_len
-
+        lea rsi, [rel value_info]
+        call print_null
+        pop r8; restore length of parsed command
+        pop r9; restore address of parsed command
+        lea rsi, [r9 + r8 + 1]; move to the value part of the command
+        call print_null
+        lea rsi, [rel newline]
+        call print_null
+        
+        
 
         jmp read_loop
     

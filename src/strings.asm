@@ -1,6 +1,7 @@
 global str_starts_with
 global str_len
 global print_len
+global print_null
 
 section .text
 
@@ -12,6 +13,7 @@ print_len:
     ret
 
 print_null:
+    ; rsi = string address
     mov rdi, rsi
     call str_len
     mov rdx, rax
