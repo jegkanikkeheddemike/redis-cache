@@ -31,4 +31,5 @@ print("Test4 OK")
 
 # Test integer values
 r.set("int-value-1",99)
-assert r.get("int-value-1") == 99
+assert r.get("int-value-1") == b"99"
+print("Test5 OK")
