@@ -6,6 +6,7 @@ extern str_len
 extern reset_heap
 extern parse_resp
 extern handle_command
+extern init_store
 
 section .data
     ; sockaddr_in structure (16 bytes)
@@ -51,6 +52,10 @@ section .bss
 section .text
 
 _start:
+
+
+    call init_store
+
     ; socket(AF_INET, SOCK_STREAM, 0)
     mov rax, 41               ; sys_socket
     mov rdi, 2                ; AF_INET
@@ -145,7 +150,6 @@ read_loop:
     pop rsi
     call print_null
     mov rax,rsi
-
 
 
 

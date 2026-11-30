@@ -1,6 +1,8 @@
 global handle_command
 
 extern print_null
+extern store_value
+extern get_value
 
 
 %include "src/resp_headers.asm"
@@ -194,33 +196,13 @@ handle_command:
         ret
 
 command_get:
-    ; $2\r\n13\r\n
-
-    mov byte [rel response_buffer + 0], '$'
-    mov byte [rel response_buffer + 1], '2'
-    mov byte [rel response_buffer + 2], 13
-    mov byte [rel response_buffer + 3], 10
-    mov byte [rel response_buffer + 4], '1'
-    mov byte [rel response_buffer + 5], '3'
-    mov byte [rel response_buffer + 6], 13
-    mov byte [rel response_buffer + 7], 10
-    mov byte [rel response_buffer + 8], 0
-
-    lea rax, [rel response_buffer]
+    call get_value
     ret
 
 
 command_set:
-    ; +OK\r\n
-
-    mov byte [rel response_buffer + 0], '+'
-    mov byte [rel response_buffer + 1], 'O'
-    mov byte [rel response_buffer + 2], 'K'
-    mov byte [rel response_buffer + 3], 13
-    mov byte [rel response_buffer + 4], 10
-    mov byte [rel response_buffer + 5], 0
-
-    lea rax, [rel response_buffer]
+    call store_value
+    lea rax, [rel resp_ok]
     ret
 
 is_command:
