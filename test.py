@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 import redis
 
 r = redis.Redis(host="localhost", port=8080, db=0, protocol=2)
@@ -45,3 +47,15 @@ r.flushdb()
 for i in range(10):
     assert r.get(f"auto-testkey-{i}") == None
 print("Test7 OK")
+
+
+r.set("testkey1", "testvalue1")
+
+r.close()
+
+## Test across connections
+r2 = redis.Redis(host="localhost", port=8080, db=0, protocol=2)
+
+
+assert r2.get("testkey1") == b"testvalue1"
+print("Test8 OK")
