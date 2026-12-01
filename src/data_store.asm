@@ -2,11 +2,16 @@
 global init_store
 global store_value
 global get_value
+global delete_value
+global flush_db
 
 %include "src/resp_headers.asm"
 
 section .data
     not_found db "$-1",13,10,0
+    del_one db ":1",13,10,0
+    del_zero db ":0",13,10,0
+    flush_ok db "+OK",13,10,0
 
 section .bss
     data_buffer resb 1048576
@@ -341,4 +346,120 @@ write_decimal:
     dec r9
     jnz .write
 
+    ret
+
+
+
+; ------------------------------------------------------------
+; delete_value
+; RSI = command RespValue*
+;
+; Expected command:
+; ["DEL", key]
+;
+; Returns:
+; :1\r\n if deleted
+; :0\r\n if not found
+; ------------------------------------------------------------
+
+delete_value:
+    push rbx
+    push r12
+    push r13
+    push r14
+    push r15
+
+    ; Get key
+    mov rax, [rsi + RespValue.data]
+    mov rax, [rax + RespArray.values]
+
+    mov rbx, [rax + 8]
+    mov rbx, [rbx + RespValue.data]
+
+    mov r12, [rbx + RespBulkString.data]
+    mov r13, [rbx + RespBulkString.len]
+
+    ; Start searching
+    lea rbx, [rel data_buffer]
+    mov r14, [rel write_pointer]
+
+.find_loop:
+    test r14, r14
+    jz .not_found
+
+    cmp byte [rbx], 1
+    jne .next_entry
+
+    ; Compare key
+    lea r8, [rbx + 1]
+    xor r9, r9
+
+.compare_key:
+    cmp r9, r13
+    je .check_key_end
+
+    mov al, [r8 + r9]
+    cmp al, [r12 + r9]
+    jne .next_entry
+
+    inc r9
+    jmp .compare_key
+
+.check_key_end:
+    cmp byte [r8 + r9], 0
+    jne .next_entry
+
+    ; Found: invalidate entry
+    mov byte [rbx], 0
+    dec qword [rel data_count]
+
+    lea rax, [rel del_one]
+    jmp .done
+
+.next_entry:
+    ; Skip valid byte, key, and value
+    lea rdi, [rbx + 1]
+
+.skip_key:
+    cmp byte [rdi], 0
+    je .skip_value_start
+    inc rdi
+    jmp .skip_key
+
+.skip_value_start:
+    inc rdi
+
+.skip_value:
+    cmp byte [rdi], 0
+    je .next_entry_done
+    inc rdi
+    jmp .skip_value
+
+.next_entry_done:
+    inc rdi
+
+    ; Calculate entry size
+    mov rax, rdi
+    sub rax, rbx
+
+    sub r14, rax
+    mov rbx, rdi
+    jmp .find_loop
+
+.not_found:
+    lea rax, [rel del_zero]
+
+.done:
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbx
+    ret
+
+flush_db:
+    mov qword [rel write_pointer], 0
+    mov qword [rel data_count], 0
+
+    lea rax, [rel flush_ok]
     ret

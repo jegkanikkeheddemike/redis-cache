@@ -3,6 +3,8 @@ global handle_command
 extern print_null
 extern store_value
 extern get_value
+extern delete_value
+extern flush_db
 
 
 %include "src/resp_headers.asm"
@@ -18,6 +20,8 @@ section .data
 
     COMMAND_GET db "GET",0
     COMMAND_SET db "SET",0
+    COMMAND_DEL db "DEL",0
+    COMMAND_FLUSHDB db "FLUSHDB",0
 
     unknown_command_1 db "-Unknown command '",0
     unknown_command_2 db "'",13,10,0
@@ -99,6 +103,25 @@ handle_command:
     test rax, rax
     jnz .command_set
 
+    ; Check DEL
+    mov rsi, [rbp - 24]
+    lea rdi, [rel COMMAND_DEL]
+    call is_command
+
+    test rax, rax
+    jnz .command_del
+
+    ; Check FLUSHDB
+    mov rsi, [rbp - 24]
+    lea rdi, [rel COMMAND_FLUSHDB]
+    call is_command
+
+    test rax, rax
+    jnz .command_flushdb
+
+    test rax, rax
+    jnz .command_set
+
     jmp .unknown_command
 
     .command_not_array:
@@ -143,6 +166,16 @@ handle_command:
     .command_set:
         mov rsi, [rbp - 8]
         call command_set
+        leave
+        ret
+    .command_del:
+        mov rsi, [rbp - 8]
+        call delete_value
+        leave
+        ret
+
+    .command_flushdb:
+        call flush_db
         leave
         ret
 

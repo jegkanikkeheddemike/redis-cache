@@ -17,7 +17,7 @@ print("Test2 OK")
 
 # Test setting a new value does not destroy older values
 for i in range(10):
-    r.set(f"auto-testkey-{i}",f"{i}")
+    r.set(f"auto-testkey-{i}", f"{i}")
 
 for i in range(10):
     assert r.get(f"auto-testkey-{i}") == f"{i}".encode()
@@ -30,6 +30,18 @@ print("Test4 OK")
 
 
 # Test integer values
-r.set("int-value-1",99)
+r.set("int-value-1", 99)
 assert r.get("int-value-1") == b"99"
 print("Test5 OK")
+
+
+r.delete("int-value-1")
+assert r.get("int-value-1") == None
+print("Test6 OK")
+
+
+r.flushdb()
+
+for i in range(10):
+    assert r.get(f"auto-testkey-{i}") == None
+print("Test7 OK")
