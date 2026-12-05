@@ -12,7 +12,7 @@ section .data
     ; sockaddr_in structure (16 bytes)
     server_addr:
         dw 2                  ; AF_INET
-        dw 0x901F             ; Port 8080 (network byte order)
+        dw 0xEB18             ; Port 6379 (network byte order)
         dd 0                  ; INADDR_ANY (0.0.0.0)
         dq 0                  ; Padding
 

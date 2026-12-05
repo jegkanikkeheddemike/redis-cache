@@ -1,0 +1,36 @@
+flowchart TB
+%%{init: {'theme': 'neutral'}}%%
+subgraph main.asm 
+    socketInit[Create and bind socket to port 6379]
+
+    socketInit --> listenConnections[Listen for incoming connections]
+
+
+    listenConnections --Redis client connected--> listenCommands[Wait for commands on the connection]
+
+    listenCommands --Connection dropped--> listenConnections
+
+    
+
+    sendResponse[Send response back to client]
+end
+
+subgraph handler.asm
+    parse[Parse command]
+end
+listenCommands --Command received--> parse
+
+subgraph data_store.asm
+    parse -.->execute[Execute command]
+
+    execute --> sendResponse
+end
+
+subgraph allocator.asm
+    free[Free memory]
+end
+
+
+sendResponse --> free
+free --> listenCommands
+
