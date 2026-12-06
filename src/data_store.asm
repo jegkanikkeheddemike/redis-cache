@@ -22,16 +22,6 @@ section .bss
 section .text
 
 ; ------------------------------------------------------------
-; init_store
-; ------------------------------------------------------------
-
-init_store:
-    mov qword [rel write_pointer], 0
-    mov qword [rel data_count], 0
-    ret
-
-
-; ------------------------------------------------------------
 ; store_value
 ; RSI = command RespValue*
 ;

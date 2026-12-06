@@ -2,6 +2,7 @@ global malloc
 global reset_heap
 
 section .bss
+    align 8
     allocation_buffer resb 1048576 ; 1MB
     allocation_pointer resq 1
 
