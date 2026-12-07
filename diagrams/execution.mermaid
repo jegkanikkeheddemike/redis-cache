@@ -15,12 +15,12 @@ subgraph main.asm
     sendResponse[Send response back to client]
 end
 
-subgraph handler.asm
+subgraph resp.asm                
     parse[Parse command]
 end
 listenCommands --Command received--> parse
 
-subgraph data_store.asm
+subgraph handler.asm               
     parse -.->execute[Execute command]
 
     execute --> sendResponse

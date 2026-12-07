@@ -65,7 +65,6 @@ handle_command:
     test rax, rax
     jz .command_not_string
 
-    ; IMPORTANT: Dereference the first array slot!
     mov rax, [rax]
     test rax, rax
     jz .command_not_string
@@ -88,9 +87,9 @@ handle_command:
     mov [rbp - 24], rax      ; RespBulkString*
 
     ; Check GET
-    mov rsi, rax
+    mov rsi, [rbp - 24] ; RespBulkString*
     lea rdi, [rel COMMAND_GET]
-    call is_command
+    call command_matches
 
     test rax, rax
     jnz .command_get
@@ -98,7 +97,7 @@ handle_command:
     ; Check SET
     mov rsi, [rbp - 24]
     lea rdi, [rel COMMAND_SET]
-    call is_command
+    call command_matches
 
     test rax, rax
     jnz .command_set
@@ -106,7 +105,7 @@ handle_command:
     ; Check DEL
     mov rsi, [rbp - 24]
     lea rdi, [rel COMMAND_DEL]
-    call is_command
+    call command_matches
 
     test rax, rax
     jnz .command_del
@@ -114,13 +113,10 @@ handle_command:
     ; Check FLUSHDB
     mov rsi, [rbp - 24]
     lea rdi, [rel COMMAND_FLUSHDB]
-    call is_command
+    call command_matches
 
     test rax, rax
     jnz .command_flushdb
-
-    test rax, rax
-    jnz .command_set
 
     jmp .unknown_command
 
@@ -238,7 +234,7 @@ command_set:
     lea rax, [rel resp_ok]
     ret
 
-is_command:
+command_matches:
     ; rsi = RespBulkString*
     ; rdi = null-terminated string
     ; rax = 1 if equal, 0 otherwise

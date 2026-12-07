@@ -60,7 +60,7 @@ parse_message:
     mov edi, RESP_ERROR
     jmp parse_line_string
 
-parse_decimal:
+read_int:
     ; rsi = pointer to decimal string
     ; rdx = available bytes
     ;
@@ -131,7 +131,7 @@ parse_integer:
     ; Parse decimal after ':'
     inc rsi
     dec rdx
-    call parse_decimal
+    call read_int
 
     ; Save parsed integer and consumed bytes
     mov [rbp - 24], rax
@@ -167,7 +167,7 @@ parse_bulk_string:
     ; Parse length after '$'
     inc rsi
     dec rdx
-    call parse_decimal
+    call read_int
 
     mov [rbp - 24], rax
 
@@ -335,7 +335,7 @@ parse_array:
     ; Parse array length after '*'
     inc rsi
     dec rdx
-    call parse_decimal
+    call read_int
 
     mov [rbp - 24], rax        ; Element count
 

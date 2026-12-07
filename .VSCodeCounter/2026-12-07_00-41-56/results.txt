@@ -1,0 +1,42 @@
+Date : 2026-12-07 00:41:56
+Directory : /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache
+Total : 11 files,  981 codes, 189 comments, 433 blanks, all 1603 lines
+
+Languages
++-------------------+------------+------------+------------+------------+------------+
+| language          | files      | code       | comment    | blank      | total      |
++-------------------+------------+------------+------------+------------+------------+
+| nasm x86 assembly |          7 |        908 |        181 |        386 |      1,475 |
+| Python            |          1 |         31 |          7 |         23 |         61 |
+| Mermaid Radar     |          1 |         21 |          1 |         15 |         37 |
+| Makefile          |          1 |         20 |          0 |          9 |         29 |
+| pip requirements  |          1 |          1 |          0 |          0 |          1 |
++-------------------+------------+------------+------------+------------+------------+
+
+Directories
++----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                                 | files      | code       | comment    | blank      | total      |
++----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                                    |         11 |        981 |        189 |        433 |      1,603 |
+| . (Files)                                                                                                            |          3 |         52 |          7 |         32 |         91 |
+| diagrams                                                                                                             |          1 |         21 |          1 |         15 |         37 |
+| src                                                                                                                  |          7 |        908 |        181 |        386 |      1,475 |
++----------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++----------------------------------------------------------------------------------------------------------------------+-------------------+------------+------------+------------+------------+
+| filename                                                                                                             | language          | code       | comment    | blank      | total      |
++----------------------------------------------------------------------------------------------------------------------+-------------------+------------+------------+------------+------------+
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/Makefile                   | Makefile          |         20 |          0 |          9 |         29 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/diagrams/execution.mermaid | Mermaid Radar     |         21 |          1 |         15 |         37 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/requirements.txt           | pip requirements  |          1 |          0 |          0 |          1 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/allocator.asm          | nasm x86 assembly |         17 |          2 |          7 |         26 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/data_store.asm         | nasm x86 assembly |        283 |         70 |        103 |        456 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/handler.asm            | nasm x86 assembly |        187 |         29 |         82 |        298 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/main.asm               | nasm x86 assembly |        124 |          9 |         51 |        184 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/resp.asm               | nasm x86 assembly |        254 |         67 |        132 |        453 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/resp_headers.asm       | nasm x86 assembly |         17 |          0 |          3 |         20 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/strings.asm            | nasm x86 assembly |         26 |          4 |          8 |         38 |
+| /home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/test.py                    | Python            |         31 |          7 |         23 |         61 |
+| Total                                                                                                                |                   |        981 |        189 |        433 |      1,603 |
++----------------------------------------------------------------------------------------------------------------------+-------------------+------------+------------+------------+------------+

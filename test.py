@@ -2,7 +2,7 @@
 
 import redis
 
-r = redis.Redis(host="localhost", port=8080, db=0, protocol=2)
+r = redis.Redis(host="localhost", db=0, protocol=2)
 
 print("CONNECTED!")
 
@@ -54,7 +54,7 @@ r.set("testkey1", "testvalue1")
 r.close()
 
 ## Test across connections
-r2 = redis.Redis(host="localhost", port=8080, db=0, protocol=2)
+r2 = redis.Redis(host="localhost", db=0, protocol=2)
 
 
 assert r2.get("testkey1") == b"testvalue1"

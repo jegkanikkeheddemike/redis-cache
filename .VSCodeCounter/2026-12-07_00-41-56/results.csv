@@ -1,0 +1,13 @@
+"filename", "language", "nasm x86 assembly", "pip requirements", "Python", "Makefile", "Mermaid Radar", "comment", "blank", "total"
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/Makefile", "Makefile", 0, 0, 0, 20, 0, 0, 9, 29
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/diagrams/execution.mermaid", "Mermaid Radar", 0, 0, 0, 0, 21, 1, 15, 37
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/requirements.txt", "pip requirements", 0, 1, 0, 0, 0, 0, 0, 1
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/allocator.asm", "nasm x86 assembly", 17, 0, 0, 0, 0, 2, 7, 26
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/data_store.asm", "nasm x86 assembly", 283, 0, 0, 0, 0, 70, 103, 456
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/handler.asm", "nasm x86 assembly", 187, 0, 0, 0, 0, 29, 82, 298
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/main.asm", "nasm x86 assembly", 124, 0, 0, 0, 0, 9, 51, 184
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/resp.asm", "nasm x86 assembly", 254, 0, 0, 0, 0, 67, 132, 453
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/resp_headers.asm", "nasm x86 assembly", 17, 0, 0, 0, 0, 0, 3, 20
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/src/strings.asm", "nasm x86 assembly", 26, 0, 0, 0, 0, 4, 8, 38
+"/home/thor/Insync/thor.f.skipper@gmail.com/Google_Drive/dev/uni/computer_arch/redis_cache/test.py", "Python", 0, 0, 31, 0, 0, 7, 23, 61
+"Total", "-", 908, 1, 31, 20, 21, 189, 433, 1603

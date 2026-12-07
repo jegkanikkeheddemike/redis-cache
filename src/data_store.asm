@@ -11,7 +11,7 @@ section .data
     not_found db "$-1",13,10,0
     del_one db ":1",13,10,0
     del_zero db ":0",13,10,0
-    flush_ok db "+OK",13,10,0
+    ok_response db "+OK",13,10,0
 
 section .bss
     data_buffer resb 1048576
@@ -245,7 +245,7 @@ get_value:
     inc rdi
 
     mov rax, rcx
-    call write_decimal
+    call write_integer
 
     mov byte [rdi], 13
     inc rdi
@@ -307,13 +307,13 @@ get_value:
 
 
 ; ------------------------------------------------------------
-; write_decimal
+; write_integer
 ; RAX = unsigned integer
 ; RDI = destination
 ; Returns RDI pointing after written digits
 ; ------------------------------------------------------------
 
-write_decimal:
+write_integer:
     mov r8, 10
     xor r9, r9
 
@@ -451,5 +451,5 @@ flush_db:
     mov qword [rel write_pointer], 0
     mov qword [rel data_count], 0
 
-    lea rax, [rel flush_ok]
+    lea rax, [rel ok_response]
     ret
