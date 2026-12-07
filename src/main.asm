@@ -43,10 +43,15 @@ section .data
 section .bss
     socket_fd resq 1
     client_fd resq 1
+    
     buffer resb 4097
+    buffer_offset   resq 1
+    bytes_consumed  resq 1
+    bytes_remaining resq 1
 
     error_addr resq 1
     error_len resq 1
+
 
 section .text
 
@@ -123,9 +128,8 @@ accept_loop:
 read_loop:
     call reset_heap
 
-    ; We want to ensure we have one extra byte we never write to for null termination
     ; read(client_fd, buffer, 4096)
-    mov rax, 0                ; sys_read
+    mov rax, 0
     mov rdi, [client_fd]
     lea rsi, [rel buffer]
     mov rdx, 4096
@@ -134,21 +138,45 @@ read_loop:
     test rax, rax
     jle close_client
 
-    mov rdx, rax
-    call parse_resp
-    ; rax is RespValue pointer
+    ; Track remaining bytes and current offset
+    mov [rel bytes_remaining], rax
+    mov qword [rel buffer_offset], 0
 
+
+.parse_next:
+    cmp qword [rel bytes_remaining], 0
+    je read_loop
+
+    ; parse_resp(buffer + offset, remaining)
+    mov rdx, [rel bytes_remaining]
+    mov rcx, [rel buffer_offset]
+    lea rsi, [rel buffer]
+    add rsi, rcx
+
+    call parse_resp
+    ; rax = RespValue pointer
+    ; rcx = bytes consumed
+
+    ; Save consumed bytes before calling other functions
+    mov [rel bytes_consumed], rcx
+
+    ; Prevent infinite loops if parser consumes nothing
+    test rcx, rcx
+    jz read_loop
+
+    ; Execute command
     mov rsi, rax
     call handle_command
+
     push rax
     lea rsi, [rel responding]
     call print_null
     pop rsi
     call print_null
-    mov rax,rsi
 
+    mov rax, rsi
 
-
+    ; Write response
     mov rdi, rax
     call str_len
     mov rdx, rax
@@ -157,9 +185,13 @@ read_loop:
     mov rax, 1
     syscall
 
+    ; Advance buffer offset
+    mov rcx, [rel bytes_consumed]
+    add [rel buffer_offset], rcx
+    sub [rel bytes_remaining], rcx
 
-
-    jmp read_loop
+    ; Process another command if bytes remain
+    jmp .parse_next
 
 close_client:
 
