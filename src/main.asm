@@ -45,9 +45,8 @@ section .bss
     client_fd resq 1
     
     buffer resb 4097
-    buffer_offset   resq 1
-    bytes_consumed  resq 1
-    bytes_remaining resq 1
+    read_length   resq 1
+    buffer_offset resq 1
 
     error_addr resq 1
     error_len resq 1
@@ -138,31 +137,25 @@ read_loop:
     test rax, rax
     jle close_client
 
-    ; Track remaining bytes and current offset
-    mov [rel bytes_remaining], rax
+    mov [rel read_length], rax
     mov qword [rel buffer_offset], 0
 
-
 .parse_next:
-    cmp qword [rel bytes_remaining], 0
-    je read_loop
+    ; Check if there are unconsumed bytes
+    mov rdx, [rel read_length]
+    sub rdx, [rel buffer_offset]
+    jz read_loop
 
     ; parse_resp(buffer + offset, remaining)
-    mov rdx, [rel bytes_remaining]
-    mov rcx, [rel buffer_offset]
     lea rsi, [rel buffer]
-    add rsi, rcx
+    add rsi, [rel buffer_offset]
 
     call parse_resp
     ; rax = RespValue pointer
     ; rcx = bytes consumed
 
-    ; Save consumed bytes before calling other functions
-    mov [rel bytes_consumed], rcx
-
-    ; Prevent infinite loops if parser consumes nothing
-    test rcx, rcx
-    jz read_loop
+    ; Advance offset BEFORE calling other functions
+    add [rel buffer_offset], rcx
 
     ; Execute command
     mov rsi, rax
@@ -185,12 +178,6 @@ read_loop:
     mov rax, 1
     syscall
 
-    ; Advance buffer offset
-    mov rcx, [rel bytes_consumed]
-    add [rel buffer_offset], rcx
-    sub [rel bytes_remaining], rcx
-
-    ; Process another command if bytes remain
     jmp .parse_next
 
 close_client:
