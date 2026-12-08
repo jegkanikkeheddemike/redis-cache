@@ -2,9 +2,9 @@
 
 import redis
 
-r = redis.Redis(host="localhost", db=0, protocol=2)
+r = redis.Redis(host="localhost", protocol=2)
 
-print("CONNECTED!")
+# print("CONNECTED!")
 
 
 # Test setting a value works
